@@ -1,7 +1,3 @@
-/**
- * UI Controller for Minimal Layout & Radio Hotspot
- */
-
 import { PLAYLIST_DATA } from './audio.js';
 
 export class PlayerUI {
@@ -44,13 +40,11 @@ export class PlayerUI {
   }
 
   bindEvents() {
-    // Play / Pause Button
     this.playBtn.addEventListener('click', () => {
       const isPlaying = this.audio.togglePlay();
       this.updatePlayState(isPlaying);
     });
 
-    // Prev & Next Track
     this.prevBtn.addEventListener('click', () => {
       const track = this.audio.prevTrack();
       this.updateTrackUI(track);
@@ -63,12 +57,10 @@ export class PlayerUI {
       this.updatePlayState(true);
     });
 
-    // Time update listener on HTML5 Audio
     this.audio.songAudio.addEventListener('timeupdate', () => {
       this.updateProgress();
     });
 
-    // Progress Bar Seeking
     this.progressWrapper.addEventListener('click', (e) => {
       const rect = this.progressWrapper.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
@@ -76,14 +68,12 @@ export class PlayerUI {
       this.audio.seek(percent);
     });
 
-    // Volume Slider
     this.volumeSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
       this.audio.setVolume(val);
       this.volumeIcon.textContent = val === 0 ? '🔇' : val < 0.5 ? '🔉' : '🔊';
     });
 
-    // Playlist Drawer Toggle
     const togglePlaylistModal = () => {
       this.playlistDrawer.classList.toggle('open');
     };
@@ -92,14 +82,12 @@ export class PlayerUI {
     if (this.allSongsToggle) this.allSongsToggle.addEventListener('click', togglePlaylistModal);
     if (this.closePlaylist) this.closePlaylist.addEventListener('click', () => this.playlistDrawer.classList.remove('open'));
 
-    // Ambient Rain Audio Toggle
     this.rainAudioToggle.addEventListener('click', () => {
       const isRainOn = this.audio.toggleRainSound();
       this.rainAudioToggle.classList.toggle('active', isRainOn);
       this.rainAudioToggle.textContent = isRainOn ? '🌧️ Rain Sound On' : '🌧️ Rain Sound';
     });
 
-    // Interactive Radio Hotspot over Reference1 radio
     if (this.radioHotspot) {
       this.radioHotspot.addEventListener('click', () => {
         const track = this.audio.nextTrack();

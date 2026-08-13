@@ -1,13 +1,8 @@
-
 import { gsap } from 'gsap';
 
-
 export const PARALLAX_CONFIG = {
-
   duration: 0.25,
-
   ease: 'power3.out',
-
   maxDisplacement: 750
 };
 
@@ -23,7 +18,6 @@ export class ParallaxEngine {
       const depth = parseFloat(layer.getAttribute('data-depth')) || 0;
       if (depth === 0) return;
 
-      // Initialize GSAP quickTo setters with responsive duration
       const xTo = gsap.quickTo(layer, 'x', {
         duration: PARALLAX_CONFIG.duration,
         ease: PARALLAX_CONFIG.ease
@@ -45,11 +39,9 @@ export class ParallaxEngine {
   }
 
   onMouseMove(e) {
-    // Normalize coordinates from -0.5 to +0.5 relative to viewport center
     const normX = (e.clientX / window.innerWidth) - 0.5;
     const normY = (e.clientY / window.innerHeight) - 0.5;
 
-    // Apply differential displacement per depth
     this.quickSetters.forEach(({ depth, xTo, yTo }) => {
       const maxOffset = PARALLAX_CONFIG.maxDisplacement * depth;
       xTo(normX * maxOffset);

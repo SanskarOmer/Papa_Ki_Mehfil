@@ -1,8 +1,3 @@
-/**
- * Audio Engine & Curated Playlist
- * Handles song playback, volume controls, rain ambient loop, and Web Audio synthesis.
- */
-
 export const PLAYLIST_DATA = [
   {
     id: 1,
@@ -10,7 +5,7 @@ export const PLAYLIST_DATA = [
     artist: 'Pankaj Udhas',
     movie: 'Naam (1986)',
     duration: '7:15',
-    src: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3', // Royalty-free cozy track
+    src: 'https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3',
     freq: '92.7 MHz'
   },
   {
@@ -57,7 +52,6 @@ export class AudioEngine {
     this.currentIndex = 0;
     this.isPlaying = false;
 
-    // Web Audio API Rain Sound Generator (Noise Synthesis)
     this.audioCtx = null;
     this.rainGain = null;
     this.isRainSoundOn = false;
@@ -67,11 +61,7 @@ export class AudioEngine {
 
   init() {
     this.loadTrack(0);
-
-    // Default volume settings
     this.songAudio.volume = 0.8;
-
-    // Setup event listeners
     this.songAudio.addEventListener('ended', () => this.nextTrack());
   }
 
@@ -86,7 +76,7 @@ export class AudioEngine {
     this.songAudio.play().then(() => {
       this.isPlaying = true;
     }).catch(err => {
-      console.warn("Audio autoplay policy restricted playback:", err);
+      console.warn("Audio playback issue:", err);
       this.isPlaying = false;
     });
   }
@@ -133,9 +123,6 @@ export class AudioEngine {
     return PLAYLIST_DATA[this.currentIndex];
   }
 
-  /**
-   * Synthesize soothing rain noise using Web Audio API
-   */
   toggleRainSound() {
     if (!this.audioCtx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -147,7 +134,6 @@ export class AudioEngine {
     }
 
     if (!this.isRainSoundOn) {
-      // Create pink noise buffer for rain sound
       const bufferSize = 2 * this.audioCtx.sampleRate;
       const noiseBuffer = this.audioCtx.createBuffer(1, bufferSize, this.audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -162,7 +148,7 @@ export class AudioEngine {
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
         output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
-        output[i] *= 0.11; // Volume scaling
+        output[i] *= 0.11;
         b6 = white * 0.115926;
       }
 
@@ -171,7 +157,7 @@ export class AudioEngine {
       this.rainSource.loop = true;
 
       this.rainGain = this.audioCtx.createGain();
-      this.rainGain.gain.value = 0.15; // Soft rain ambient sound
+      this.rainGain.gain.value = 0.15;
 
       this.rainSource.connect(this.rainGain);
       this.rainGain.connect(this.audioCtx.destination);

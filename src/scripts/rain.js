@@ -1,15 +1,10 @@
-/**
- * Minimal Canvas Rain Engine
- * Renders fine, subtle falling raindrops over the Reference1 background artwork.
- */
-
 export class RainEngine {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas.getContext('2d');
     this.drops = [];
     this.splashes = [];
-    this.dropCount = 140; // Minimal particle count
+    this.dropCount = 140;
     this.isRunning = false;
 
     this.init();
@@ -35,9 +30,9 @@ export class RainEngine {
         y: Math.random() * this.height,
         length: Math.random() * 20 + 12,
         speedY: Math.random() * 10 + 12,
-        speedX: Math.random() * 1.5 - 0.75, // subtle slant
-        opacity: Math.random() * 0.25 + 0.1, // soft minimal opacity
-        width: Math.random() * 0.4 + 0.8 // thin elegant line
+        speedX: Math.random() * 1.5 - 0.75,
+        opacity: Math.random() * 0.25 + 0.1,
+        width: Math.random() * 0.4 + 0.8
       });
     }
   }
@@ -58,7 +53,7 @@ export class RainEngine {
   }
 
   update() {
-    const ledgeY = this.height * 0.82; // Rooftop ledge height in Reference1.png
+    const ledgeY = this.height * 0.82;
 
     for (let drop of this.drops) {
       drop.y += drop.speedY;
@@ -92,7 +87,6 @@ export class RainEngine {
   draw() {
     this.ctx.clearRect(0, 0, this.width, this.height);
 
-    // Draw Raindrops
     for (let drop of this.drops) {
       this.ctx.beginPath();
       this.ctx.moveTo(drop.x, drop.y);
@@ -102,7 +96,6 @@ export class RainEngine {
       this.ctx.stroke();
     }
 
-    // Draw Splashes
     for (let s of this.splashes) {
       this.ctx.beginPath();
       this.ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
