@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>पापा की महफ़िल | Papa's Playlist</title>
+  <meta name="description" content="A nostalgic rainy evening balcony music experience playing classic Hindi retro gold hits." />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700&family=Rozha+One&family=Yatra+One&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/layers.css" />
+  <link rel="stylesheet" href="/src/styles/player.css" />
+</head>
+<body>
+  <div id="app" class="viewport-container">
+    
+    <!-- LAYER 0: Background Artwork (Reference1.png) -->
+    <div class="parallax-layer layer-bg" id="bgLayer" data-depth="0.04">
+      <div class="bg-image-wrapper">
+        <img src="/images/bg-terrace.png" alt="Terrace Night View" class="bg-img" />
+        <div class="bg-vignette"></div>
+      </div>
+    </div>
+
+    <!-- LAYER 1: Minimal Canvas Rain Overlay -->
+    <div class="parallax-layer layer-rain" data-depth="0.06">
+      <canvas id="rainCanvas"></canvas>
+      <div class="rain-mist-overlay"></div>
+    </div>
+
+    <!-- LAYER 2: Foreground Interactive Radio Hotspot -->
+    <div class="parallax-layer layer-hotspots" data-depth="0.09">
+      <!-- Clickable hotspot positioned over vintage radio in Reference1 image -->
+      <div class="radio-hotspot" id="radioHotspot" title="Click to change radio station / track">
+        <div class="radio-glow-pulse"></div>
+        <span class="hotspot-tooltip">📻 Tap Radio</span>
+      </div>
+    </div>
+
+    <!-- FIXED UI OVERLAY CONTAINER -->
+    <div class="ui-overlay">
+      
+      <!-- TOP NAV BAR -->
+      <header class="top-nav">
+        <!-- Top Left: Clock, Date, Listener Count & Social Glass Buttons -->
+        <div class="nav-left">
+          <div class="live-clock" id="liveClock">10:48 PM</div>
+          <div class="live-date" id="liveDate">THURSDAY, 13 AUGUST • IST</div>
+          
+          <!-- Listener Badge below Date -->
+          <div class="online-badge">
+            <span class="green-dot"></span>
+            <span id="listenerCount">725</span> listening
+          </div>
+
+          <!-- Glassmorphic Social Icons below Listener Count -->
+          <div class="social-icons">
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-glass-btn" title="LinkedIn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            </a>
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-glass-btn" title="GitHub">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Top Right: Action Pills -->
+        <div class="nav-right">
+          <button class="pill-btn rain-btn" id="rainAudioToggle">
+            🌧️ Rain Sound
+          </button>
+          <button class="pill-btn" id="playlistToggle">
+            📜 Playlists
+          </button>
+          <button class="pill-btn highlight-pill" id="allSongsToggle">
+            🎵 Songs
+          </button>
+        </div>
+      </header>
+
+      <!-- CENTRAL DEVANAGARI HINDI TYPOGRAPHY -->
+      <main class="hero-center">
+        <div class="center-content">
+          <div class="genre-tag">PAPA'S RETRO PLAYLIST</div>
+          <h1 class="main-devanagari-title">पापा की महफ़िल</h1>
+          <div class="sub-english-title">PAPA'S PLAYLIST • OLD GOLD RETRO HITS</div>
+          
+          <div class="now-playing-pill" id="nowPlayingPill">
+            <span class="pill-dot"></span> NOW PLAYING • 80S & 90S MEMORIES
+          </div>
+        </div>
+      </main>
+
+      <!-- PLAYLIST DRAWER MODAL -->
+      <aside class="playlist-modal glass-blur-card" id="playlistDrawer">
+        <div class="modal-header">
+          <h3>🎵 महफ़िल की प्लेलिस्ट</h3>
+          <button class="close-modal-btn" id="closePlaylist">&times;</button>
+        </div>
+        <ul class="song-list" id="songList">
+          <!-- Dynamically populated by player.js -->
+        </ul>
+      </aside>
+
+      <!-- FLOATING GLASSMOPRHIC CAPSULE PLAYER PILL -->
+      <footer class="player-capsule-wrapper">
+        <div class="player-capsule-pill glass-blur-capsule" id="playerCapsule">
+          
+          <!-- LEFT: Album Art & Track Info + Inline Progress Bar -->
+          <div class="capsule-left">
+            <div class="capsule-thumb" id="cassetteThumb">📻</div>
+            <div class="capsule-meta">
+              <div class="capsule-title" id="trackTitle">चिट्ठी आई है (Chitthi Aai Hai)</div>
+              <div class="capsule-artist" id="trackArtist">Pankaj Udhas • Naam (1986)</div>
+              
+              <!-- Inline Progress Bar & Time -->
+              <div class="capsule-progress-row">
+                <div class="capsule-progress-track" id="progressWrapper">
+                  <div class="capsule-progress-fill" id="progressFill"></div>
+                </div>
+                <div class="capsule-time">
+                  <span id="currentTime">0:00</span> / <span id="totalTime">7:15</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CENTER: Prev, Play/Pause, Next Controls -->
+          <div class="capsule-controls">
+            <button class="capsule-btn" id="prevBtn" title="Previous Track">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="capsule-play-circle" id="playBtn" title="Play / Pause">
+              <span id="playIcon">▶</span>
+            </button>
+            <button class="capsule-btn" id="nextBtn" title="Next Track">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <!-- RIGHT: Volume Control -->
+          <div class="capsule-right">
+            <span class="capsule-vol-icon" id="volumeIcon">🔊</span>
+            <input type="range" class="capsule-vol-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.8" />
+          </div>
+
+        </div>
+      </footer>
+
+    </div>
+
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
