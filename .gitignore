@@ -41,3 +41,8 @@ Thumbs.db
 .env.development.local
 .env.test.local
 .env.production.local
+
+# AI & Personal References (Not included in git repo)
+image_references/
+implementation_plan.md
+walkthrough.md
