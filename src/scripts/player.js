@@ -7,6 +7,7 @@ export class PlayerUI {
     this.bindEvents();
     this.startClock();
     this.renderPlaylist();
+    this.renderCatalogTable();
     this.updateTrackUI(this.audio.getCurrentTrack());
   }
 
@@ -15,15 +16,15 @@ export class PlayerUI {
     this.playIcon = document.getElementById('playIcon');
     this.prevBtn = document.getElementById('prevBtn');
     this.nextBtn = document.getElementById('nextBtn');
-    
+
     this.trackTitle = document.getElementById('trackTitle');
     this.trackArtist = document.getElementById('trackArtist');
-    
+
     this.currentTimeEl = document.getElementById('currentTime');
     this.totalTimeEl = document.getElementById('totalTime');
     this.progressWrapper = document.getElementById('progressWrapper');
     this.progressFill = document.getElementById('progressFill');
-    
+
     this.volumeSlider = document.getElementById('volumeSlider');
     this.volumeIcon = document.getElementById('volumeIcon');
 
@@ -37,9 +38,25 @@ export class PlayerUI {
     this.radioHotspot = document.getElementById('radioHotspot');
     this.liveClock = document.getElementById('liveClock');
     this.liveDate = document.getElementById('liveDate');
+
+    this.homeView = document.getElementById('homeView');
+    this.allSongsPage = document.getElementById('allSongsPage');
+    this.allSongsCatalog = document.getElementById('allSongsCatalog');
+    this.backToRadioBtn = document.getElementById('backToRadioBtn');
+    this.songsPagePlaylistsBtn = document.getElementById('songsPagePlaylistsBtn');
+
+    this.rotClassics = document.getElementById('rotClassics');
+    this.rot90sDard = document.getElementById('rot90sDard');
+    this.rotGhazals = document.getElementById('rotGhazals');
+    this.rotShaadi = document.getElementById('rotShaadi');
+    this.rotAllSongs = document.getElementById('rotAllSongs');
   }
 
   bindEvents() {
+    this.audio.onStateChangeCallback = (isPlaying) => {
+      this.updatePlayState(isPlaying);
+    };
+
     this.playBtn.addEventListener('click', () => {
       const isPlaying = this.audio.togglePlay();
       this.updatePlayState(isPlaying);
@@ -57,15 +74,38 @@ export class PlayerUI {
       this.updatePlayState(true);
     });
 
-    this.audio.songAudio.addEventListener('timeupdate', () => {
+    setInterval(() => {
       this.updateProgress();
+    }, 250);
+
+    let isSeeking = false;
+    const executeSeek = (e) => {
+      const rect = this.progressWrapper.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const percent = Math.max(0, Math.min(1, clickX / rect.width));
+      this.progressFill.style.width = `${percent * 100}%`;
+      this.audio.seek(percent);
+    };
+
+    this.progressWrapper.addEventListener('mousedown', (e) => {
+      isSeeking = true;
+      executeSeek(e);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isSeeking) {
+        executeSeek(e);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isSeeking) {
+        isSeeking = false;
+      }
     });
 
     this.progressWrapper.addEventListener('click', (e) => {
-      const rect = this.progressWrapper.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const percent = clickX / rect.width;
-      this.audio.seek(percent);
+      executeSeek(e);
     });
 
     this.volumeSlider.addEventListener('input', (e) => {
@@ -74,13 +114,46 @@ export class PlayerUI {
       this.volumeIcon.textContent = val === 0 ? '🔇' : val < 0.5 ? '🔉' : '🔊';
     });
 
+    const openSongsPage = () => {
+      this.homeView.classList.remove('active');
+      this.allSongsPage.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const openHomeView = () => {
+      this.allSongsPage.classList.remove('active');
+      this.homeView.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    if (this.allSongsToggle) this.allSongsToggle.addEventListener('click', openSongsPage);
+    if (this.rotAllSongs) this.rotAllSongs.addEventListener('click', openSongsPage);
+    if (this.backToRadioBtn) this.backToRadioBtn.addEventListener('click', openHomeView);
+
     const togglePlaylistModal = () => {
       this.playlistDrawer.classList.toggle('open');
     };
 
     if (this.playlistToggle) this.playlistToggle.addEventListener('click', togglePlaylistModal);
-    if (this.allSongsToggle) this.allSongsToggle.addEventListener('click', togglePlaylistModal);
+    if (this.songsPagePlaylistsBtn) this.songsPagePlaylistsBtn.addEventListener('click', togglePlaylistModal);
     if (this.closePlaylist) this.closePlaylist.addEventListener('click', () => this.playlistDrawer.classList.remove('open'));
+
+    const bindRotationClick = (el, trackIndex) => {
+      if (el) {
+        el.addEventListener('click', () => {
+          this.playlistDrawer.classList.add('open');
+          const track = this.audio.loadTrack(trackIndex);
+          this.updateTrackUI(track);
+          this.audio.play();
+          this.updatePlayState(true);
+        });
+      }
+    };
+
+    bindRotationClick(this.rotClassics, 0);
+    bindRotationClick(this.rot90sDard, 1);
+    bindRotationClick(this.rotGhazals, 2);
+    bindRotationClick(this.rotShaadi, 3);
 
     this.rainAudioToggle.addEventListener('click', () => {
       const isRainOn = this.audio.toggleRainSound();
@@ -125,14 +198,21 @@ export class PlayerUI {
     songItems.forEach((item, index) => {
       item.classList.toggle('active', index === this.audio.currentIndex);
     });
+
+    const catalogRows = document.querySelectorAll('.song-catalog-row');
+    catalogRows.forEach((row, index) => {
+      row.classList.toggle('active', index === this.audio.currentIndex);
+    });
   }
 
   updateProgress() {
-    const song = this.audio.songAudio;
-    if (song.duration) {
-      const percent = (song.currentTime / song.duration) * 100;
+    const cur = this.audio.getCurrentTime();
+    const dur = this.audio.getDuration();
+    if (dur > 0) {
+      const percent = (cur / dur) * 100;
       this.progressFill.style.width = `${percent}%`;
-      this.currentTimeEl.textContent = this.formatTime(song.currentTime);
+      this.currentTimeEl.textContent = this.formatTime(cur);
+      this.totalTimeEl.textContent = this.formatTime(dur);
     }
   }
 
@@ -161,6 +241,42 @@ export class PlayerUI {
         this.updatePlayState(true);
       });
       this.songList.appendChild(li);
+    });
+  }
+
+  renderCatalogTable() {
+    if (!this.allSongsCatalog) return;
+    this.allSongsCatalog.innerHTML = '';
+
+    PLAYLIST_DATA.forEach((song, index) => {
+      const row = document.createElement('div');
+      const idxStr = String(index + 1).padStart(3, '0');
+      const yearMatch = song.movie.match(/\((\d{4})\)/);
+      const year = yearMatch ? yearMatch[1] : '1988';
+
+      row.className = `song-catalog-row ${index === this.audio.currentIndex ? 'active' : ''}`;
+      row.innerHTML = `
+        <div class="row-left-group">
+          <div class="row-index">${idxStr}</div>
+          <div class="row-title-meta">
+            <div class="row-hindi-title">${song.title}</div>
+            <div class="row-english-sub">${song.artist} • ${song.movie}</div>
+          </div>
+        </div>
+        <div class="row-right-artist">
+          <div class="row-artist-name">${song.artist}</div>
+          <div class="row-year">${year}</div>
+        </div>
+      `;
+
+      row.addEventListener('click', () => {
+        const track = this.audio.loadTrack(index);
+        this.updateTrackUI(track);
+        this.audio.play();
+        this.updatePlayState(true);
+      });
+
+      this.allSongsCatalog.appendChild(row);
     });
   }
 }
